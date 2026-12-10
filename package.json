@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/blob":"^1.1.1"},"description":"Minimal email open tracker for cold outreach. One 1x1 pixel endpoint, opens logged to Vercel Blob.","name":"open-tracker","private":true,"type":"module","version":"1.0.0"}

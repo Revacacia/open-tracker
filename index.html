@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open tracker</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.9rem; }
+  th { background: #f4f4f4; }
+  code { background: #f4f4f4; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.85rem; }
+  pre { background: #f4f4f4; padding: 0.8rem; overflow-x: auto; font-size: 0.8rem; }
+  .muted { color: #666; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Email open tracker</h1>
+<p class="muted">Pixel endpoint: <code>/api/open?c=&lt;code&gt;</code> &middot; Opens log: <code>/api/opens</code></p>
+<div id="status">Loading…</div>
+<h2>Opens per recipient</h2>
+<table>
+  <thead><tr><th>Code</th><th>Opens</th><th>Last open</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="3">Loading…</td></tr></tbody>
+</table>
+<h2>Recent opens</h2>
+<pre id="recent">Loading…</pre>
+<h2>Pixel snippet</h2>
+<p class="muted">Paste into the HTML body of a cold email, replacing <code>CODE</code> with the recipient code (e.g. <code>power-roofing-nyc</code>):</p>
+<pre id="snippet"></pre>
+<script>
+  var host = location.origin;
+  document.getElementById('snippet').textContent =
+    '<img src="' + host + '/api/open?c=CODE" width="1" height="1" style="display:none" alt="">';
+  fetch('/api/opens').then(function (r) { return r.json(); }).then(function (d) {
+    var rows = document.getElementById('rows');
+    if (!d.configured) {
+      document.getElementById('status').textContent = d.message;
+      rows.innerHTML = '<tr><td colspan="3">Blob store not connected yet.</td></tr>';
+      document.getElementById('recent').textContent = '—';
+      return;
+    }
+    document.getElementById('status').textContent = 'Total opens: ' + d.total;
+    var codes = Object.keys(d.byCode).sort();
+    rows.innerHTML = codes.length ? codes.map(function (c) {
+      var e = '<td>' + c + '</td><td>' + d.byCode[c].count + '</td><td>' + (d.byCode[c].last || '') + '</td>';
+      return '<tr>' + e + '</tr>';
+    }).join('') : '<tr><td colspan="3">No opens recorded yet.</td></tr>';
+    document.getElementById('recent').textContent = JSON.stringify(d.recent, null, 2);
+  }).catch(function (e) {
+    document.getElementById('status').textContent = 'Could not load opens: ' + e.message;
+  });
+</script>
+</body>
+</html>
