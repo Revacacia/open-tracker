@@ -27,7 +27,7 @@ export default async function handler(req, res) {
         .toString(36)
         .slice(2, 8)}.json`;
       await put(key, JSON.stringify(record), {
-        access: 'public',
+        access: 'private',
         contentType: 'application/json',
       });
     } else {
